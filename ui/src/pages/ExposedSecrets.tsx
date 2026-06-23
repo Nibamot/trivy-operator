@@ -1,1 +1,116 @@
-export function ExposedSecrets() { return <div>Exposed Secrets</div> }
+import { useState } from 'react'
+import { useExposedSecrets } from '../hooks/useApi'
+import { NamespacePicker } from '../components/NamespacePicker'
+import { SeverityFilter } from '../components/SeverityFilter'
+import { SeverityCells } from '../components/SeverityCells'
+import { SeverityBadge } from '../components/SeverityBadge'
+import { Drawer } from '../components/Drawer'
+import { ErrorBanner } from '../components/ErrorBanner'
+import { EmptyState } from '../components/EmptyState'
+import { SkeletonTable } from '../components/SkeletonTable'
+import type { ExposedSecretItem } from '../types/api'
+
+export function ExposedSecrets() {
+  const [namespace, setNamespace] = useState('')
+  const [severities, setSeverities] = useState<string[]>([])
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState<ExposedSecretItem | null>(null)
+  const limit = 20
+
+  const { data, isLoading, isError, refetch } = useExposedSecrets({
+    namespace: namespace || undefined,
+    severity: severities.length ? severities.join(',') : undefined,
+    page,
+    limit,
+  })
+
+  const totalPages = data ? Math.ceil(data.total / limit) : 0
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-semibold text-gray-800">Exposed Secret Reports</h1>
+
+      <div className="flex flex-wrap gap-3 items-center">
+        <NamespacePicker value={namespace} onChange={(ns) => { setNamespace(ns); setPage(1) }} />
+        <SeverityFilter value={severities} onChange={(sv) => { setSeverities(sv); setPage(1) }} />
+      </div>
+
+      {isError && <ErrorBanner message="Failed to load exposed secret reports" onRetry={refetch} />}
+
+      <div className="rounded-lg border bg-white overflow-hidden">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <tr>
+              <th className="px-3 py-2 text-left">Workload</th>
+              <th className="px-3 py-2 text-left">Namespace</th>
+              <th className="px-3 py-2 text-center">CRIT</th>
+              <th className="px-3 py-2 text-center">HIGH</th>
+              <th className="px-3 py-2 text-center">MED</th>
+              <th className="px-3 py-2 text-center">LOW</th>
+              <th className="px-3 py-2 text-left">Scanned</th>
+            </tr>
+          </thead>
+          {isLoading ? (
+            <SkeletonTable cols={7} />
+          ) : data && data.items.length === 0 ? (
+            <tbody><tr><td colSpan={7}><EmptyState /></td></tr></tbody>
+          ) : (
+            <tbody>
+              {(data?.items ?? []).map((item) => (
+                <tr key={item.name} className="border-t hover:bg-blue-50 cursor-pointer"
+                  onClick={() => setSelected(item)}>
+                  <td className="px-3 py-2 font-medium">
+                    <span className="text-xs text-gray-400 mr-1">{item.workloadKind}</span>
+                    {item.workload || item.name}
+                  </td>
+                  <td className="px-3 py-2 text-gray-500">{item.namespace}</td>
+                  <SeverityCells summary={item.summary} />
+                  <td className="px-3 py-2 text-gray-400 text-xs">{item.scannedAt.slice(0, 10)}</td>
+                </tr>
+              ))}
+            </tbody>
+          )}
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-center gap-2">
+          <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
+            className="px-3 py-1 text-sm border rounded disabled:opacity-40">← Prev</button>
+          <span className="px-3 py-1 text-sm text-gray-500">Page {page} of {totalPages}</span>
+          <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}
+            className="px-3 py-1 text-sm border rounded disabled:opacity-40">Next →</button>
+        </div>
+      )}
+
+      <Drawer
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        title={selected ? `${selected.workload || selected.name} — Secrets` : ''}
+      >
+        {selected && (
+          <div className="space-y-3">
+            {selected.secrets.length === 0 && (
+              <p className="text-sm text-gray-400">No secrets in current filter.</p>
+            )}
+            {selected.secrets.map((s, i) => (
+              <div key={i} className="border rounded p-3 text-sm space-y-1">
+                <div className="flex items-center gap-2">
+                  <SeverityBadge severity={s.severity} />
+                  <span className="font-mono font-medium">{s.ruleID}</span>
+                  <span className="text-xs text-gray-400">{s.category}</span>
+                </div>
+                <div className="text-gray-500 text-xs">Target: <span className="font-mono">{s.target}</span></div>
+                {s.match && (
+                  <div className="font-mono text-xs bg-gray-50 rounded px-2 py-1 text-gray-600 truncate">
+                    {s.match}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </Drawer>
+    </div>
+  )
+}
