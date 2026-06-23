@@ -1,5 +1,9 @@
 .idea/
 .vscode/
+.claude/
+.claire/
+.superpowers/
+docs/superpowers/
 
 bin/
 dist/
