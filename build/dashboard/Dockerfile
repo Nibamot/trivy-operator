@@ -13,9 +13,9 @@ WORKDIR /src
 # Download deps first for layer caching
 COPY go.mod go.sum ./
 RUN go mod download
-# Copy source (UI dist already in pkg/dashboard/ui/dist via stage 1)
-COPY --from=ui-builder /src/pkg/dashboard/ui/dist ./pkg/dashboard/ui/dist
+# Copy full source first, then overwrite UI dist with the fresh build from stage 1
 COPY . .
+COPY --from=ui-builder /src/pkg/dashboard/ui/dist ./pkg/dashboard/ui/dist
 RUN CGO_ENABLED=0 GOEXPERIMENT=jsonv2 go build \
     -o /bin/trivy-operator-dashboard \
     ./cmd/trivy-operator-dashboard/...
