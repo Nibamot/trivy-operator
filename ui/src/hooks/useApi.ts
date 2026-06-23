@@ -11,13 +11,13 @@ import type {
 async function apiFetch<T>(url: string): Promise<T> {
   const res = await fetch(url)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`)
+    const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
+    throw new Error((data as { error?: string }).error ?? `HTTP ${res.status}`)
   }
   return res.json() as Promise<T>
 }
 
-function buildQuery(params: Record<string, string | number | undefined>): string {
+function buildQuery(params: Partial<ListParams>): string {
   const q = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== '') q.set(k, String(v))
@@ -50,21 +50,21 @@ export interface ListParams {
 export function useVulnerabilities(params: ListParams) {
   return useQuery<VulnerabilitiesResponse>({
     queryKey: ['vulnerabilities', params],
-    queryFn: () => apiFetch(`/api/v1/vulnerabilities${buildQuery(params as Record<string, string | number | undefined>)}`),
+    queryFn: () => apiFetch(`/api/v1/vulnerabilities${buildQuery(params)}`),
   })
 }
 
 export function useConfigAudits(params: ListParams) {
   return useQuery<ConfigAuditsResponse>({
     queryKey: ['configaudits', params],
-    queryFn: () => apiFetch(`/api/v1/configaudits${buildQuery(params as Record<string, string | number | undefined>)}`),
+    queryFn: () => apiFetch(`/api/v1/configaudits${buildQuery(params)}`),
   })
 }
 
 export function useExposedSecrets(params: ListParams) {
   return useQuery<ExposedSecretsResponse>({
     queryKey: ['exposedsecrets', params],
-    queryFn: () => apiFetch(`/api/v1/exposedsecrets${buildQuery(params as Record<string, string | number | undefined>)}`),
+    queryFn: () => apiFetch(`/api/v1/exposedsecrets${buildQuery(params)}`),
   })
 }
 
