@@ -55,6 +55,8 @@ var (
 	TRIVY_OPERATOR_IMAGE_UBI9      = "aquasecurity/trivy-operator:" + IMAGE_TAG + "-ubi9"
 	TRIVY_OPERATOR_IMAGE_FIPS_UBI9 = "aquasecurity/trivy-operator:" + IMAGE_TAG + "-ubi9-fips"
 
+	TRIVY_OPERATOR_DASHBOARD_IMAGE = "aquasecurity/trivy-operator-dashboard:" + IMAGE_TAG
+
 	MKDOCS_IMAGE = "aquasec/mkdocs-material:trivy-operator"
 	MKDOCS_PORT  = 8000
 
@@ -423,4 +425,38 @@ func (Tool) matchGolangciLintVersion(bin, version string) bool {
 		return false
 	}
 	return true
+}
+
+type Dashboard mg.Namespace
+
+// UIInstall installs npm dependencies for the dashboard UI.
+func (d Dashboard) UIInstall() error {
+	fmt.Println("Installing dashboard UI dependencies...")
+	return sh.RunWithV(nil, "npm", "ci", "--prefix", "ui")
+}
+
+// UIBuild builds the React SPA and outputs it to pkg/dashboard/ui/dist.
+func (d Dashboard) UIBuild() error {
+	fmt.Println("Building dashboard UI...")
+	mg.Deps(d.UIInstall)
+	return sh.RunWithV(nil, "npm", "run", "build", "--prefix", "ui")
+}
+
+// Binary compiles the trivy-operator-dashboard binary (requires UI dist to exist).
+func (d Dashboard) Binary() error {
+	fmt.Println("Building trivy-operator-dashboard binary...")
+	mg.Deps(d.UIBuild)
+	return sh.RunWithV(LINUX_ENV, "go", "build",
+		"-o", "./bin/trivy-operator-dashboard",
+		"./cmd/trivy-operator-dashboard/...")
+}
+
+// Docker builds the trivy-operator-dashboard Docker image.
+func (d Dashboard) Docker() error {
+	fmt.Println("Building trivy-operator-dashboard Docker image...")
+	return sh.RunV("docker", "build",
+		"--no-cache",
+		"-t", TRIVY_OPERATOR_DASHBOARD_IMAGE,
+		"-f", "build/dashboard/Dockerfile",
+		".")
 }
