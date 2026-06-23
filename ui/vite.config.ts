@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    outDir: '../pkg/dashboard/ui/dist',
+    emptyOutDir: true,
+  },
   server: {
     proxy: {
       '/api': {
