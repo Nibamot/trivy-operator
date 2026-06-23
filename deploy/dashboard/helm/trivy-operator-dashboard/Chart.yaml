@@ -1,0 +1,14 @@
+apiVersion: v2
+name: trivy-operator-dashboard
+description: Web dashboard for visualising trivy-operator security reports
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - aquasecurity
+  - trivyoperator
+  - trivy
+  - dashboard
+  - security
+sources:
+  - https://github.com/aquasecurity/trivy-operator

@@ -1,0 +1,8 @@
+Trivy Operator Dashboard installed successfully.
+
+Access the dashboard:
+  kubectl port-forward svc/{{ include "trivy-operator-dashboard.fullname" . }} 8080:8080 -n {{ .Release.Namespace }}
+  Then open: http://localhost:8080
+
+The dashboard reads trivy-operator CRDs from the cluster.
+Ensure trivy-operator is installed and scanning workloads to see reports.
