@@ -3,6 +3,7 @@
 
 bin/
 dist/
+trivy-operator-dashboard
 
 coverage.txt
 itest/coverage.txt
