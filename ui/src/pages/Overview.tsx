@@ -77,7 +77,8 @@ export function Overview() {
           { label: 'Config Audits',   counts: audit },
           { label: 'Exposed Secrets', counts: secret },
         ].map(({ label, counts }) => (
-          <div key={label} className="rounded-lg border bg-white p-4" aria-label={`${label} chart`}>
+          <div key={label} className="rounded-lg border bg-white p-4">
+            <p className="text-sm font-medium text-gray-600 mb-3">{label}</p>
             <ResponsiveContainer width="100%" height={120}>
               <BarChart data={buildChartData(label, counts)} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} />

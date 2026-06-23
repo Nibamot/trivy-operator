@@ -29,9 +29,9 @@ function wrap(ui: React.ReactElement) {
 
 test('renders summary cards', () => {
   wrap(<Overview />)
-  expect(screen.getByText('Vulnerabilities')).toBeInTheDocument()
+  expect(screen.getAllByText('Vulnerabilities').length).toBeGreaterThan(0)
   expect(screen.getByText('11')).toBeInTheDocument() // total vulns
-  expect(screen.getByText('Config Audits')).toBeInTheDocument()
-  expect(screen.getByText('Exposed Secrets')).toBeInTheDocument()
+  expect(screen.getAllByText('Config Audits').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Exposed Secrets').length).toBeGreaterThan(0)
   expect(screen.getByText('Compliance')).toBeInTheDocument()
 })
