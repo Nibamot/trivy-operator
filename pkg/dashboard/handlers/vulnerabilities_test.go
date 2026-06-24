@@ -109,3 +109,46 @@ func TestVulnerabilitiesHandler_Pagination(t *testing.T) {
 	assert.Equal(t, 2, resp.Limit)
 	assert.Len(t, resp.Items, 2)
 }
+
+func TestVulnerabilitiesHandler_LimitZeroReturnsAll(t *testing.T) {
+	// 25 items exceeds the default page size of 20
+	vulns := make([]v1alpha1.VulnerabilityReport, 25)
+	for i := range vulns {
+		vulns[i] = v1alpha1.VulnerabilityReport{
+			ObjectMeta: metav1.ObjectMeta{Name: fmt.Sprintf("r%d", i), Namespace: "default"},
+		}
+	}
+	fc := &fakeClient{vulns: vulns}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/vulnerabilities?limit=0", nil)
+	w := httptest.NewRecorder()
+	handlers.NewVulnerabilitiesHandler(fc)(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	var resp handlers.VulnerabilitiesResponse
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, 25, resp.Total)
+	assert.Len(t, resp.Items, 25)
+	assert.Equal(t, 0, resp.Limit)
+}
+
+func TestVulnerabilitiesHandler_MissingLimitDefaultsTwenty(t *testing.T) {
+	vulns := make([]v1alpha1.VulnerabilityReport, 25)
+	for i := range vulns {
+		vulns[i] = v1alpha1.VulnerabilityReport{
+			ObjectMeta: metav1.ObjectMeta{Name: fmt.Sprintf("r%d", i), Namespace: "default"},
+		}
+	}
+	fc := &fakeClient{vulns: vulns}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/vulnerabilities", nil)
+	w := httptest.NewRecorder()
+	handlers.NewVulnerabilitiesHandler(fc)(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	var resp handlers.VulnerabilitiesResponse
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	assert.Equal(t, 25, resp.Total)
+	assert.Len(t, resp.Items, 20)
+	assert.Equal(t, 20, resp.Limit)
+}

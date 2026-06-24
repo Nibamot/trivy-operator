@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -26,6 +27,9 @@ func NewVulnerabilitiesHandler(client k8s.Client) http.HandlerFunc {
 		items := make([]VulnerabilityItem, 0, len(reports))
 		for _, rep := range reports {
 			vulns := filterVulns(rep.Report.Vulnerabilities, severityFilter)
+			if severityFilter != nil && len(vulns) == 0 {
+				continue
+			}
 			item := VulnerabilityItem{
 				Name:            rep.Name,
 				Namespace:       rep.Namespace,
@@ -36,6 +40,11 @@ func NewVulnerabilitiesHandler(client k8s.Client) http.HandlerFunc {
 				Vulnerabilities: toVulnDetails(vulns),
 			}
 			items = append(items, item)
+		}
+		if severityFilter != nil {
+			sort.Slice(items, func(i, j int) bool {
+				return matchingCount(items[i].Summary, severityFilter) > matchingCount(items[j].Summary, severityFilter)
+			})
 		}
 
 		total := len(items)
@@ -48,6 +57,26 @@ func NewVulnerabilitiesHandler(client k8s.Client) http.HandlerFunc {
 			Limit: limit,
 		})
 	}
+}
+
+func matchingCount(s SeverityCounts, filter map[string]bool) int {
+	count := 0
+	if filter["CRITICAL"] {
+		count += s.Critical
+	}
+	if filter["HIGH"] {
+		count += s.High
+	}
+	if filter["MEDIUM"] {
+		count += s.Medium
+	}
+	if filter["LOW"] {
+		count += s.Low
+	}
+	if filter["UNKNOWN"] {
+		count += s.Unknown
+	}
+	return count
 }
 
 func parseSeverityFilter(s string) map[string]bool {
@@ -66,14 +95,22 @@ func parsePagination(r *http.Request) (page, limit int) {
 	if page < 1 {
 		page = 1
 	}
-	limit, _ = strconv.Atoi(r.URL.Query().Get("limit"))
-	if limit < 1 {
+	limitStr := r.URL.Query().Get("limit")
+	if limitStr == "" {
 		limit = 20
+	} else {
+		limit, _ = strconv.Atoi(limitStr)
+		if limit < 0 {
+			limit = 20
+		}
 	}
 	return
 }
 
 func paginate[T any](items []T, page, limit int) []T {
+	if limit == 0 {
+		return items
+	}
 	start := (page - 1) * limit
 	if start >= len(items) {
 		return []T{}
