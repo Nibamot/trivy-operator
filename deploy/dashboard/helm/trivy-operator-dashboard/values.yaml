@@ -1,10 +1,10 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/aquasecurity/trivy-operator-dashboard
-  pullPolicy: IfNotPresent
+  repository: dockerhub.ng-voice.com/trivy-operator-dashboard
+  pullPolicy: Always
   # Defaults to .Chart.AppVersion when empty
-  tag: ""
+  tag: "dev"
 
 imagePullSecrets: []
 nameOverride: ""

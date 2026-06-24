@@ -16,11 +16,17 @@ import (
 
 // fakeClient is a test double for k8s.Client.
 type fakeClient struct {
-	vulns      []v1alpha1.VulnerabilityReport
-	audits     []v1alpha1.ConfigAuditReport
-	secrets    []v1alpha1.ExposedSecretReport
-	compliance []v1alpha1.ClusterComplianceReport
-	compDetail *v1alpha1.ClusterComplianceReport
+	vulns               []v1alpha1.VulnerabilityReport
+	audits              []v1alpha1.ConfigAuditReport
+	secrets             []v1alpha1.ExposedSecretReport
+	compliance          []v1alpha1.ClusterComplianceReport
+	compDetail          *v1alpha1.ClusterComplianceReport
+	infraReports        []v1alpha1.InfraAssessmentReport
+	clusterInfraReports []v1alpha1.ClusterInfraAssessmentReport
+	rbacReports         []v1alpha1.RbacAssessmentReport
+	clusterRbacReports  []v1alpha1.ClusterRbacAssessmentReport
+	sbomReports         []v1alpha1.SbomReport
+	clusterSbomReports  []v1alpha1.ClusterSbomReport
 }
 
 func (f *fakeClient) ListVulnerabilityReports(_ context.Context, _ string) ([]v1alpha1.VulnerabilityReport, error) {
@@ -38,6 +44,24 @@ func (f *fakeClient) ListClusterComplianceReports(_ context.Context) ([]v1alpha1
 func (f *fakeClient) GetClusterComplianceReport(_ context.Context, _ string) (*v1alpha1.ClusterComplianceReport, error) {
 	return f.compDetail, nil
 }
+func (f *fakeClient) ListInfraAssessmentReports(_ context.Context, _ string) ([]v1alpha1.InfraAssessmentReport, error) {
+	return f.infraReports, nil
+}
+func (f *fakeClient) ListClusterInfraAssessmentReports(_ context.Context) ([]v1alpha1.ClusterInfraAssessmentReport, error) {
+	return f.clusterInfraReports, nil
+}
+func (f *fakeClient) ListRbacAssessmentReports(_ context.Context, _ string) ([]v1alpha1.RbacAssessmentReport, error) {
+	return f.rbacReports, nil
+}
+func (f *fakeClient) ListClusterRbacAssessmentReports(_ context.Context) ([]v1alpha1.ClusterRbacAssessmentReport, error) {
+	return f.clusterRbacReports, nil
+}
+func (f *fakeClient) ListSbomReports(_ context.Context, _ string) ([]v1alpha1.SbomReport, error) {
+	return f.sbomReports, nil
+}
+func (f *fakeClient) ListClusterSbomReports(_ context.Context) ([]v1alpha1.ClusterSbomReport, error) {
+	return f.clusterSbomReports, nil
+}
 
 func TestSummaryHandler(t *testing.T) {
 	fc := &fakeClient{
@@ -52,6 +76,12 @@ func TestSummaryHandler(t *testing.T) {
 		},
 		compliance: []v1alpha1.ClusterComplianceReport{
 			{Status: v1alpha1.ReportStatus{Summary: v1alpha1.ComplianceSummary{PassCount: 10, FailCount: 3}}},
+		},
+		infraReports: []v1alpha1.InfraAssessmentReport{
+			{Report: v1alpha1.InfraAssessmentReportData{Summary: v1alpha1.InfraAssessmentSummary{HighCount: 4, MediumCount: 2}}},
+		},
+		rbacReports: []v1alpha1.RbacAssessmentReport{
+			{Report: v1alpha1.RbacAssessmentReportData{Summary: v1alpha1.RbacAssessmentSummary{CriticalCount: 1, LowCount: 3}}},
 		},
 	}
 
@@ -70,5 +100,11 @@ func TestSummaryHandler(t *testing.T) {
 	assert.Equal(t, 10, resp.Compliance.Pass)
 	assert.Equal(t, 3, resp.Compliance.Fail)
 	assert.Equal(t, 13, resp.Compliance.Total)
+	assert.Equal(t, 4, resp.InfraAssessments.High)
+	assert.Equal(t, 2, resp.InfraAssessments.Medium)
+	assert.Equal(t, 6, resp.InfraAssessments.Total)
+	assert.Equal(t, 1, resp.RbacAssessments.Critical)
+	assert.Equal(t, 3, resp.RbacAssessments.Low)
+	assert.Equal(t, 4, resp.RbacAssessments.Total)
 }
 

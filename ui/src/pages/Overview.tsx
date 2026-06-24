@@ -55,27 +55,33 @@ export function Overview() {
   if (isError) return <ErrorBanner message="Failed to load summary" onRetry={refetch} />
 
   const placeholder: SeverityCounts = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0, total: 0 }
-  const vuln   = data?.vulnerabilities ?? placeholder
-  const audit  = data?.configAudits ?? placeholder
-  const secret = data?.exposedSecrets ?? placeholder
+  const vuln   = data?.vulnerabilities   ?? placeholder
+  const audit  = data?.configAudits      ?? placeholder
+  const secret = data?.exposedSecrets    ?? placeholder
+  const infra  = data?.infraAssessments  ?? placeholder
+  const rbac   = data?.rbacAssessments   ?? placeholder
   const comp   = data?.compliance ?? null
 
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-gray-800">Cluster Security Overview</h1>
 
-      <div className={`grid grid-cols-2 gap-4 lg:grid-cols-4 ${isLoading ? 'opacity-50 pointer-events-none' : ''}`}>
-        <SummaryCard title="Vulnerabilities" counts={data ? vuln : null}   link="/vulnerabilities" />
-        <SummaryCard title="Config Audits"   counts={data ? audit : null}  link="/config-audits"   />
-        <SummaryCard title="Exposed Secrets" counts={data ? secret : null} link="/exposed-secrets" />
+      <div className={`grid grid-cols-2 gap-4 lg:grid-cols-3 ${isLoading ? 'opacity-50 pointer-events-none' : ''}`}>
+        <SummaryCard title="Vulnerabilities"   counts={data ? vuln : null}   link="/vulnerabilities"   />
+        <SummaryCard title="Config Audits"     counts={data ? audit : null}  link="/config-audits"     />
+        <SummaryCard title="Exposed Secrets"   counts={data ? secret : null} link="/exposed-secrets"   />
+        <SummaryCard title="Infra Assessments" counts={data ? infra : null}  link="/infra-assessments" />
+        <SummaryCard title="RBAC Assessments"  counts={data ? rbac : null}   link="/rbac-assessments"  />
         <ComplianceCard counts={comp} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[
-          { label: 'Vulnerabilities', counts: vuln },
-          { label: 'Config Audits',   counts: audit },
-          { label: 'Exposed Secrets', counts: secret },
+          { label: 'Vulnerabilities',   counts: vuln  },
+          { label: 'Config Audits',     counts: audit },
+          { label: 'Exposed Secrets',   counts: secret },
+          { label: 'Infra Assessments', counts: infra },
+          { label: 'RBAC Assessments',  counts: rbac  },
         ].map(({ label, counts }) => (
           <div key={label} className="rounded-lg border bg-white p-4">
             <p className="text-sm font-medium text-gray-600 mb-3">{label}</p>

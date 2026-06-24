@@ -102,3 +102,78 @@ func TestGetClusterComplianceReport(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "NSA", got.Spec.Compliance.Title)
 }
+
+func TestListInfraAssessmentReports(t *testing.T) {
+	report := v1alpha1.InfraAssessmentReport{
+		ObjectMeta: metav1.ObjectMeta{Name: "infra-1", Namespace: "default"},
+		Report:     v1alpha1.InfraAssessmentReportData{Summary: v1alpha1.InfraAssessmentSummary{HighCount: 1}},
+	}
+	fc := fake.NewClientBuilder().WithScheme(buildScheme()).WithObjects(&report).Build()
+	client := k8s.NewClient(fc)
+	reports, err := client.ListInfraAssessmentReports(context.Background(), "")
+	require.NoError(t, err)
+	assert.Len(t, reports, 1)
+	assert.Equal(t, 1, reports[0].Report.Summary.HighCount)
+}
+
+func TestListClusterInfraAssessmentReports(t *testing.T) {
+	report := v1alpha1.ClusterInfraAssessmentReport{
+		ObjectMeta: metav1.ObjectMeta{Name: "node-master"},
+	}
+	fc := fake.NewClientBuilder().WithScheme(buildScheme()).WithObjects(&report).Build()
+	client := k8s.NewClient(fc)
+	reports, err := client.ListClusterInfraAssessmentReports(context.Background())
+	require.NoError(t, err)
+	assert.Len(t, reports, 1)
+	assert.Equal(t, "node-master", reports[0].Name)
+}
+
+func TestListRbacAssessmentReports(t *testing.T) {
+	report := v1alpha1.RbacAssessmentReport{
+		ObjectMeta: metav1.ObjectMeta{Name: "rbac-1", Namespace: "default"},
+		Report:     v1alpha1.RbacAssessmentReportData{Summary: v1alpha1.RbacAssessmentSummary{MediumCount: 2}},
+	}
+	fc := fake.NewClientBuilder().WithScheme(buildScheme()).WithObjects(&report).Build()
+	client := k8s.NewClient(fc)
+	reports, err := client.ListRbacAssessmentReports(context.Background(), "")
+	require.NoError(t, err)
+	assert.Len(t, reports, 1)
+	assert.Equal(t, 2, reports[0].Report.Summary.MediumCount)
+}
+
+func TestListClusterRbacAssessmentReports(t *testing.T) {
+	report := v1alpha1.ClusterRbacAssessmentReport{
+		ObjectMeta: metav1.ObjectMeta{Name: "cluster-rbac-1"},
+	}
+	fc := fake.NewClientBuilder().WithScheme(buildScheme()).WithObjects(&report).Build()
+	client := k8s.NewClient(fc)
+	reports, err := client.ListClusterRbacAssessmentReports(context.Background())
+	require.NoError(t, err)
+	assert.Len(t, reports, 1)
+	assert.Equal(t, "cluster-rbac-1", reports[0].Name)
+}
+
+func TestListSbomReports(t *testing.T) {
+	report := v1alpha1.SbomReport{
+		ObjectMeta: metav1.ObjectMeta{Name: "sbom-1", Namespace: "default"},
+		Report:     v1alpha1.SbomReportData{Summary: v1alpha1.SbomSummary{ComponentsCount: 42}},
+	}
+	fc := fake.NewClientBuilder().WithScheme(buildScheme()).WithObjects(&report).Build()
+	client := k8s.NewClient(fc)
+	reports, err := client.ListSbomReports(context.Background(), "")
+	require.NoError(t, err)
+	assert.Len(t, reports, 1)
+	assert.Equal(t, 42, reports[0].Report.Summary.ComponentsCount)
+}
+
+func TestListClusterSbomReports(t *testing.T) {
+	report := v1alpha1.ClusterSbomReport{
+		ObjectMeta: metav1.ObjectMeta{Name: "cluster-sbom-1"},
+	}
+	fc := fake.NewClientBuilder().WithScheme(buildScheme()).WithObjects(&report).Build()
+	client := k8s.NewClient(fc)
+	reports, err := client.ListClusterSbomReports(context.Background())
+	require.NoError(t, err)
+	assert.Len(t, reports, 1)
+	assert.Equal(t, "cluster-sbom-1", reports[0].Name)
+}

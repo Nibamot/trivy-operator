@@ -6,9 +6,12 @@ import type {
   ExposedSecretsResponse,
   ComplianceListResponse,
   ComplianceDetailResponse,
+  InfraAssessmentsResponse,
+  RbacAssessmentsResponse,
+  SbomReportsResponse,
 } from '../types/api'
 
-async function apiFetch<T>(url: string): Promise<T> {
+export async function apiFetch<T>(url: string): Promise<T> {
   const res = await fetch(url)
   if (!res.ok) {
     const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
@@ -17,7 +20,7 @@ async function apiFetch<T>(url: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
-function buildQuery(params: Partial<ListParams>): string {
+export function buildQuery(params: Partial<ListParams>): string {
   const q = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== '') q.set(k, String(v))
@@ -80,5 +83,26 @@ export function useComplianceDetail(name: string) {
     queryKey: ['compliance', name],
     queryFn: () => apiFetch(`/api/v1/compliance/${encodeURIComponent(name)}`),
     enabled: name !== '',
+  })
+}
+
+export function useInfraAssessments(params: ListParams) {
+  return useQuery<InfraAssessmentsResponse>({
+    queryKey: ['infraassessments', params],
+    queryFn: () => apiFetch(`/api/v1/infraassessments${buildQuery(params)}`),
+  })
+}
+
+export function useRbacAssessments(params: ListParams) {
+  return useQuery<RbacAssessmentsResponse>({
+    queryKey: ['rbacassessments', params],
+    queryFn: () => apiFetch(`/api/v1/rbacassessments${buildQuery(params)}`),
+  })
+}
+
+export function useSbomReports(params: ListParams) {
+  return useQuery<SbomReportsResponse>({
+    queryKey: ['sbomreports', params],
+    queryFn: () => apiFetch(`/api/v1/sbomreports${buildQuery(params)}`),
   })
 }

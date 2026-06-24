@@ -12,6 +12,12 @@ rules:
       - configauditreports
       - exposedsecretreports
       - clustercompliancereports
+      - infraassessmentreports
+      - clusterinfraassessmentreports
+      - rbacassessmentreports
+      - clusterrbacassessmentreports
+      - sbomreports
+      - clustersbomreports
     verbs:
       - get
       - list

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { useExposedSecrets } from '../hooks/useApi'
+import { useExposedSecrets, apiFetch, buildQuery } from '../hooks/useApi'
+import { useExportPdf } from '../hooks/useExportPdf'
+import type { ExposedSecretsResponse } from '../types/api'
 import { NamespacePicker } from '../components/NamespacePicker'
 import { SeverityFilter } from '../components/SeverityFilter'
 import { SeverityCells } from '../components/SeverityCells'
@@ -17,6 +19,43 @@ export function ExposedSecrets() {
   const [selected, setSelected] = useState<ExposedSecretItem | null>(null)
   const limit = 20
 
+  const fetchAll = () =>
+    apiFetch<ExposedSecretsResponse>(
+      '/api/v1/exposedsecrets' +
+        buildQuery({
+          namespace: namespace || undefined,
+          severity: severities.length ? severities.join(',') : undefined,
+          limit: 0,
+        })
+    ).then(r => r.items)
+
+  const filterSummary =
+    [
+      namespace ? `Namespace: ${namespace}` : null,
+      severities.length ? `Severity: ${severities.join(', ')}` : null,
+    ]
+      .filter(Boolean)
+      .join(' | ') || undefined
+
+  const { download, isExporting } = useExportPdf({
+    fetchAll,
+    columns: [
+      { header: 'Workload',  accessor: x => x.workload || x.name },
+      { header: 'Kind',      accessor: x => x.workloadKind },
+      { header: 'Namespace', accessor: x => x.namespace },
+      { header: 'Crit',      accessor: x => String(x.summary.critical) },
+      { header: 'High',      accessor: x => String(x.summary.high) },
+      { header: 'Med',       accessor: x => String(x.summary.medium) },
+      { header: 'Low',       accessor: x => String(x.summary.low) },
+      { header: 'Unk',       accessor: x => String(x.summary.unknown) },
+      { header: 'Scanned',   accessor: x => x.scannedAt.slice(0, 10) },
+    ],
+    filename: `exposed-secrets-${new Date().toISOString().slice(0, 10)}.pdf`,
+    title: 'Exposed Secret Reports',
+    filterSummary,
+    orientation: 'landscape',
+  })
+
   const { data, isLoading, isError, refetch } = useExposedSecrets({
     namespace: namespace || undefined,
     severity: severities.length ? severities.join(',') : undefined,
@@ -33,6 +72,13 @@ export function ExposedSecrets() {
       <div className="flex flex-wrap gap-3 items-center">
         <NamespacePicker value={namespace} onChange={(ns) => { setNamespace(ns); setPage(1) }} />
         <SeverityFilter value={severities} onChange={(sv) => { setSeverities(sv); setPage(1) }} />
+        <button
+          onClick={download}
+          disabled={isExporting}
+          className="px-3 py-1.5 text-sm border rounded bg-white hover:bg-gray-50 disabled:opacity-40"
+        >
+          {isExporting ? 'Exporting…' : 'Download PDF'}
+        </button>
       </div>
 
       {isError && <ErrorBanner message="Failed to load exposed secret reports" onRetry={refetch} />}

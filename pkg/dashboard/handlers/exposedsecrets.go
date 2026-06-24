@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"sort"
 
 	v1alpha1 "github.com/aquasecurity/trivy-operator/pkg/apis/aquasecurity/v1alpha1"
 	"github.com/aquasecurity/trivy-operator/pkg/dashboard/k8s"
@@ -24,6 +25,9 @@ func NewExposedSecretsHandler(client k8s.Client) http.HandlerFunc {
 		items := make([]ExposedSecretItem, 0, len(reports))
 		for _, rep := range reports {
 			secrets := filterSecrets(rep.Report.Secrets, severityFilter)
+			if severityFilter != nil && len(secrets) == 0 {
+				continue
+			}
 			item := ExposedSecretItem{
 				Name:         rep.Name,
 				Namespace:    rep.Namespace,
@@ -34,6 +38,11 @@ func NewExposedSecretsHandler(client k8s.Client) http.HandlerFunc {
 				Secrets:      toSecretDetails(secrets),
 			}
 			items = append(items, item)
+		}
+		if severityFilter != nil {
+			sort.Slice(items, func(i, j int) bool {
+				return matchingCount(items[i].Summary, severityFilter) > matchingCount(items[j].Summary, severityFilter)
+			})
 		}
 
 		total := len(items)

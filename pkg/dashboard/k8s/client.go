@@ -15,6 +15,12 @@ type Client interface {
 	ListExposedSecretReports(ctx context.Context, namespace string) ([]v1alpha1.ExposedSecretReport, error)
 	ListClusterComplianceReports(ctx context.Context) ([]v1alpha1.ClusterComplianceReport, error)
 	GetClusterComplianceReport(ctx context.Context, name string) (*v1alpha1.ClusterComplianceReport, error)
+	ListInfraAssessmentReports(ctx context.Context, namespace string) ([]v1alpha1.InfraAssessmentReport, error)
+	ListClusterInfraAssessmentReports(ctx context.Context) ([]v1alpha1.ClusterInfraAssessmentReport, error)
+	ListRbacAssessmentReports(ctx context.Context, namespace string) ([]v1alpha1.RbacAssessmentReport, error)
+	ListClusterRbacAssessmentReports(ctx context.Context) ([]v1alpha1.ClusterRbacAssessmentReport, error)
+	ListSbomReports(ctx context.Context, namespace string) ([]v1alpha1.SbomReport, error)
+	ListClusterSbomReports(ctx context.Context) ([]v1alpha1.ClusterSbomReport, error)
 }
 
 type k8sClient struct {
@@ -67,6 +73,57 @@ func (k *k8sClient) GetClusterComplianceReport(ctx context.Context, name string)
 		return nil, err
 	}
 	return report, nil
+}
+
+func (k *k8sClient) ListInfraAssessmentReports(ctx context.Context, namespace string) ([]v1alpha1.InfraAssessmentReport, error) {
+	list := &v1alpha1.InfraAssessmentReportList{}
+	opts := listOpts(namespace)
+	if err := k.c.List(ctx, list, opts...); err != nil {
+		return nil, err
+	}
+	return list.Items, nil
+}
+
+func (k *k8sClient) ListClusterInfraAssessmentReports(ctx context.Context) ([]v1alpha1.ClusterInfraAssessmentReport, error) {
+	list := &v1alpha1.ClusterInfraAssessmentReportList{}
+	if err := k.c.List(ctx, list); err != nil {
+		return nil, err
+	}
+	return list.Items, nil
+}
+
+func (k *k8sClient) ListRbacAssessmentReports(ctx context.Context, namespace string) ([]v1alpha1.RbacAssessmentReport, error) {
+	list := &v1alpha1.RbacAssessmentReportList{}
+	opts := listOpts(namespace)
+	if err := k.c.List(ctx, list, opts...); err != nil {
+		return nil, err
+	}
+	return list.Items, nil
+}
+
+func (k *k8sClient) ListClusterRbacAssessmentReports(ctx context.Context) ([]v1alpha1.ClusterRbacAssessmentReport, error) {
+	list := &v1alpha1.ClusterRbacAssessmentReportList{}
+	if err := k.c.List(ctx, list); err != nil {
+		return nil, err
+	}
+	return list.Items, nil
+}
+
+func (k *k8sClient) ListSbomReports(ctx context.Context, namespace string) ([]v1alpha1.SbomReport, error) {
+	list := &v1alpha1.SbomReportList{}
+	opts := listOpts(namespace)
+	if err := k.c.List(ctx, list, opts...); err != nil {
+		return nil, err
+	}
+	return list.Items, nil
+}
+
+func (k *k8sClient) ListClusterSbomReports(ctx context.Context) ([]v1alpha1.ClusterSbomReport, error) {
+	list := &v1alpha1.ClusterSbomReportList{}
+	if err := k.c.List(ctx, list); err != nil {
+		return nil, err
+	}
+	return list.Items, nil
 }
 
 func listOpts(namespace string) []ctrlclient.ListOption {

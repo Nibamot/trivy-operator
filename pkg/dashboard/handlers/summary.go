@@ -30,6 +30,16 @@ func NewSummaryHandler(client k8s.Client) http.HandlerFunc {
 			writeError(w, http.StatusBadGateway, err.Error())
 			return
 		}
+		infraReports, err := client.ListInfraAssessmentReports(ctx, "")
+		if err != nil {
+			writeError(w, http.StatusBadGateway, err.Error())
+			return
+		}
+		rbacReports, err := client.ListRbacAssessmentReports(ctx, "")
+		if err != nil {
+			writeError(w, http.StatusBadGateway, err.Error())
+			return
+		}
 
 		resp := SummaryResponse{}
 
@@ -69,6 +79,26 @@ func NewSummaryHandler(client k8s.Client) http.HandlerFunc {
 			resp.Compliance.Fail += c.Status.Summary.FailCount
 		}
 		resp.Compliance.Total = resp.Compliance.Pass + resp.Compliance.Fail
+
+		for _, i := range infraReports {
+			s := i.Report.Summary
+			resp.InfraAssessments.Critical += s.CriticalCount
+			resp.InfraAssessments.High += s.HighCount
+			resp.InfraAssessments.Medium += s.MediumCount
+			resp.InfraAssessments.Low += s.LowCount
+		}
+		resp.InfraAssessments.Total = resp.InfraAssessments.Critical + resp.InfraAssessments.High +
+			resp.InfraAssessments.Medium + resp.InfraAssessments.Low
+
+		for _, rb := range rbacReports {
+			s := rb.Report.Summary
+			resp.RbacAssessments.Critical += s.CriticalCount
+			resp.RbacAssessments.High += s.HighCount
+			resp.RbacAssessments.Medium += s.MediumCount
+			resp.RbacAssessments.Low += s.LowCount
+		}
+		resp.RbacAssessments.Total = resp.RbacAssessments.Critical + resp.RbacAssessments.High +
+			resp.RbacAssessments.Medium + resp.RbacAssessments.Low
 
 		writeJSON(w, http.StatusOK, resp)
 	}

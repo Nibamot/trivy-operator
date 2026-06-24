@@ -18,6 +18,8 @@ export interface SummaryResponse {
   configAudits: SeverityCounts
   exposedSecrets: SeverityCounts
   compliance: ComplianceCounts
+  infraAssessments: SeverityCounts
+  rbacAssessments: SeverityCounts
 }
 
 export interface VulnDetail {
@@ -125,4 +127,66 @@ export interface ComplianceDetailResponse {
   summary: ComplianceCounts
   lastRun: string
   controls: ComplianceControlDetail[]
+}
+
+export interface InfraAssessmentItem {
+  name: string
+  namespace: string
+  workload: string
+  workloadKind: string
+  summary: SeverityCounts
+  scannedAt: string
+  checks: CheckDetail[]
+}
+
+export interface InfraAssessmentsResponse {
+  items: InfraAssessmentItem[]
+  total: number
+  page: number
+  limit: number
+}
+
+export interface RbacAssessmentItem {
+  name: string
+  namespace: string
+  workload: string
+  workloadKind: string
+  summary: SeverityCounts
+  scannedAt: string
+  checks: CheckDetail[]
+}
+
+export interface RbacAssessmentsResponse {
+  items: RbacAssessmentItem[]
+  total: number
+  page: number
+  limit: number
+}
+
+export interface SbomSummary {
+  componentsCount: number
+  dependenciesCount: number
+}
+
+export interface SbomComponent {
+  name: string
+  version: string
+  type: string
+  purl?: string
+}
+
+export interface SbomReportItem {
+  name: string
+  namespace: string
+  artifact: { repository: string; digest?: string }
+  summary: SbomSummary
+  bom: { components?: SbomComponent[] }
+  scannedAt: string
+}
+
+export interface SbomReportsResponse {
+  items: SbomReportItem[]
+  total: number
+  page: number
+  limit: number
 }

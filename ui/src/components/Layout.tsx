@@ -1,11 +1,14 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
 const NAV = [
-  { to: '/',                label: 'Overview',        icon: '⬡' },
-  { to: '/vulnerabilities', label: 'Vulnerabilities', icon: '🛡' },
-  { to: '/config-audits',   label: 'Config Audits',   icon: '⚙' },
-  { to: '/exposed-secrets', label: 'Exposed Secrets', icon: '🔑' },
-  { to: '/compliance',      label: 'Compliance',      icon: '✓' },
+  { to: '/',                   label: 'Overview',          icon: '⬡' },
+  { to: '/vulnerabilities',    label: 'Vulnerabilities',   icon: '🛡' },
+  { to: '/config-audits',      label: 'Config Audits',     icon: '⚙' },
+  { to: '/exposed-secrets',    label: 'Exposed Secrets',   icon: '🔑' },
+  { to: '/compliance',         label: 'Compliance',        icon: '✓' },
+  { to: '/infra-assessments',  label: 'Infra Assessments', icon: '🖥' },
+  { to: '/rbac-assessments',   label: 'RBAC Assessments',  icon: '🔒' },
+  { to: '/sbom-reports',       label: 'SBOM Reports',      icon: '📦' },
 ]
 
 export function Layout() {

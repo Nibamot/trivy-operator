@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"sort"
 
 	v1alpha1 "github.com/aquasecurity/trivy-operator/pkg/apis/aquasecurity/v1alpha1"
 	"github.com/aquasecurity/trivy-operator/pkg/dashboard/k8s"
@@ -24,6 +25,9 @@ func NewConfigAuditsHandler(client k8s.Client) http.HandlerFunc {
 		items := make([]ConfigAuditItem, 0, len(reports))
 		for _, rep := range reports {
 			checks := filterChecks(rep.Report.Checks, severityFilter)
+			if severityFilter != nil && len(checks) == 0 {
+				continue
+			}
 			item := ConfigAuditItem{
 				Name:         rep.Name,
 				Namespace:    rep.Namespace,
@@ -34,6 +38,11 @@ func NewConfigAuditsHandler(client k8s.Client) http.HandlerFunc {
 				Checks:       toCheckDetails(checks),
 			}
 			items = append(items, item)
+		}
+		if severityFilter != nil {
+			sort.Slice(items, func(i, j int) bool {
+				return matchingCount(items[i].Summary, severityFilter) > matchingCount(items[j].Summary, severityFilter)
+			})
 		}
 
 		total := len(items)

@@ -18,6 +18,11 @@ func New(client k8s.Client) http.Handler {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
+	// Health probe — must not depend on k8s availability
+	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
 	// API routes
 	r.Get("/api/v1/summary", handlers.NewSummaryHandler(client))
 	r.Get("/api/v1/namespaces", handlers.NewNamespacesHandler(client))
@@ -26,6 +31,12 @@ func New(client k8s.Client) http.Handler {
 	r.Get("/api/v1/exposedsecrets", handlers.NewExposedSecretsHandler(client))
 	r.Get("/api/v1/compliance", handlers.NewComplianceListHandler(client))
 	r.Get("/api/v1/compliance/{name}", handlers.NewComplianceDetailHandler(client))
+	r.Get("/api/v1/infraassessments", handlers.NewInfraAssessmentsHandler(client))
+	r.Get("/api/v1/clusterinfraassessments", handlers.NewClusterInfraAssessmentsHandler(client))
+	r.Get("/api/v1/rbacassessments", handlers.NewRbacAssessmentsHandler(client))
+	r.Get("/api/v1/clusterrbacassessments", handlers.NewClusterRbacAssessmentsHandler(client))
+	r.Get("/api/v1/sbomreports", handlers.NewSbomReportsHandler(client))
+	r.Get("/api/v1/clustersbomreports", handlers.NewClusterSbomReportsHandler(client))
 
 	// SPA: serve static assets; fall back to index.html for all other paths
 	distFS, err := fs.Sub(ui.StaticFiles, "dist")
