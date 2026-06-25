@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { useSbomReports, apiFetch, buildQuery } from '../hooks/useApi'
 import { useExportPdf } from '../hooks/useExportPdf'
-import type { SbomReportsResponse } from '../types/api'
+import type { SbomReportsResponse, SbomReportItem } from '../types/api'
 import { NamespacePicker } from '../components/NamespacePicker'
 import { Drawer } from '../components/Drawer'
+import { CompareModal } from '../components/CompareModal'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { EmptyState } from '../components/EmptyState'
 import { SkeletonTable } from '../components/SkeletonTable'
-import type { SbomReportItem } from '../types/api'
 
 export function SbomReports() {
   const [namespace, setNamespace] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<SbomReportItem | null>(null)
+  const [compareOpen, setCompareOpen] = useState(false)
   const limit = 20
 
   const fetchAll = () =>
@@ -62,6 +63,12 @@ export function SbomReports() {
           className="px-3 py-1.5 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 dark:text-gray-200 disabled:opacity-40"
         >
           {isExporting ? 'Exporting…' : 'Download PDF'}
+        </button>
+        <button
+          onClick={() => setCompareOpen(true)}
+          className="px-3 py-1.5 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 dark:text-gray-200"
+        >
+          Compare
         </button>
       </div>
 
@@ -113,6 +120,27 @@ export function SbomReports() {
             className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">Next →</button>
         </div>
       )}
+
+      <CompareModal<SbomReportItem>
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        title="SBOM Reports"
+        initialNamespace={namespace}
+        fetchFn={(ns) =>
+          apiFetch<SbomReportsResponse>(
+            '/api/v1/sbomreports' + buildQuery({ namespace: ns ?? undefined, limit: 0 })
+          ).then((r) => r.items)
+        }
+        getKey={(item) => item.artifact.repository}
+        renderRow={(item) => (
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-medium dark:text-gray-100 font-mono text-xs truncate">
+              {item.artifact.repository}
+            </span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{item.namespace}</span>
+          </div>
+        )}
+      />
 
       <Drawer
         open={selected !== null}

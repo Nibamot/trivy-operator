@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import { useRbacAssessments, apiFetch, buildQuery } from '../hooks/useApi'
 import { useExportPdf } from '../hooks/useExportPdf'
-import type { RbacAssessmentsResponse } from '../types/api'
+import type { RbacAssessmentsResponse, RbacAssessmentItem } from '../types/api'
 import { NamespacePicker } from '../components/NamespacePicker'
 import { SeverityFilter } from '../components/SeverityFilter'
 import { SeverityCells } from '../components/SeverityCells'
 import { SeverityBadge } from '../components/SeverityBadge'
 import { Drawer } from '../components/Drawer'
+import { CompareModal } from '../components/CompareModal'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { EmptyState } from '../components/EmptyState'
 import { SkeletonTable } from '../components/SkeletonTable'
-import type { RbacAssessmentItem } from '../types/api'
 
 export function RbacAssessments() {
   const [namespace, setNamespace] = useState('')
   const [severities, setSeverities] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<RbacAssessmentItem | null>(null)
+  const [compareOpen, setCompareOpen] = useState(false)
   const limit = 20
 
   const fetchAll = () =>
@@ -78,6 +79,12 @@ export function RbacAssessments() {
         >
           {isExporting ? 'Exporting…' : 'Download PDF'}
         </button>
+        <button
+          onClick={() => setCompareOpen(true)}
+          className="px-3 py-1.5 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 dark:text-gray-200"
+        >
+          Compare
+        </button>
       </div>
 
       {isError && <ErrorBanner message="Failed to load RBAC assessment reports" onRetry={refetch} />}
@@ -127,6 +134,28 @@ export function RbacAssessments() {
             className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">Next →</button>
         </div>
       )}
+
+      <CompareModal<RbacAssessmentItem>
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        title="RBAC Assessment Reports"
+        initialNamespace={namespace}
+        fetchFn={(ns) =>
+          apiFetch<RbacAssessmentsResponse>(
+            '/api/v1/rbacassessments' + buildQuery({ namespace: ns ?? undefined, limit: 0 })
+          ).then((r) => r.items)
+        }
+        getKey={(item) => item.workload || item.name}
+        renderRow={(item) => (
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-medium dark:text-gray-100 truncate">
+              <span className="text-xs text-gray-400 dark:text-gray-500 mr-1">{item.workloadKind}</span>
+              {item.workload || item.name}
+            </span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{item.namespace}</span>
+          </div>
+        )}
+      />
 
       <Drawer
         open={selected !== null}
