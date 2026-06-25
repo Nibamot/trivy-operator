@@ -10,9 +10,9 @@ const SEV_COLORS: Record<string, string> = {
 function SummaryCard({ title, counts, link }: { title: string; counts: SeverityCounts | null; link: string }) {
   const total = counts?.total ?? 0
   return (
-    <a href={link} className="block rounded-lg border bg-white p-5 hover:shadow transition-shadow">
-      <div className="text-sm text-gray-500 mb-1">{title}</div>
-      <div className="text-3xl font-bold text-gray-900 mb-3">{total}</div>
+    <a href={link} className="block rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 p-5 hover:shadow transition-shadow">
+      <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">{title}</div>
+      <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-3">{total}</div>
       {counts && (
         <div className="flex gap-3 text-xs">
           {(['critical', 'high', 'medium', 'low'] as const).map((s) => (
@@ -28,9 +28,9 @@ function SummaryCard({ title, counts, link }: { title: string; counts: SeverityC
 
 function ComplianceCard({ counts }: { counts: ComplianceCounts | null }) {
   return (
-    <a href="/compliance" className="block rounded-lg border bg-white p-5 hover:shadow transition-shadow">
-      <div className="text-sm text-gray-500 mb-1">Compliance</div>
-      <div className="text-3xl font-bold text-gray-900 mb-3">{counts?.total ?? 0}</div>
+    <a href="/compliance" className="block rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 p-5 hover:shadow transition-shadow">
+      <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Compliance</div>
+      <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-3">{counts?.total ?? 0}</div>
       <div className="flex gap-3 text-xs">
         <span className="text-green-600">Pass: {counts?.pass ?? 0}</span>
         <span className="text-red-600">Fail: {counts?.fail ?? 0}</span>
@@ -64,7 +64,7 @@ export function Overview() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold text-gray-800">Cluster Security Overview</h1>
+      <h1 className="text-xl font-semibold text-gray-800 dark:text-gray-100">Cluster Security Overview</h1>
 
       <div className={`grid grid-cols-2 gap-4 lg:grid-cols-3 ${isLoading ? 'opacity-50 pointer-events-none' : ''}`}>
         <SummaryCard title="Vulnerabilities"   counts={data ? vuln : null}   link="/vulnerabilities"   />
@@ -83,8 +83,8 @@ export function Overview() {
           { label: 'Infra Assessments', counts: infra },
           { label: 'RBAC Assessments',  counts: rbac  },
         ].map(({ label, counts }) => (
-          <div key={label} className="rounded-lg border bg-white p-4">
-            <p className="text-sm font-medium text-gray-600 mb-3">{label}</p>
+          <div key={label} className="rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-3">{label}</p>
             <ResponsiveContainer width="100%" height={120}>
               <BarChart data={buildChartData(label, counts)} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} />

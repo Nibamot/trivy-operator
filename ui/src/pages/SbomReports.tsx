@@ -52,14 +52,14 @@ export function SbomReports() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-gray-800">SBOM Reports</h1>
+      <h1 className="text-xl font-semibold text-gray-800 dark:text-gray-100">SBOM Reports</h1>
 
       <div className="flex flex-wrap gap-3 items-center">
         <NamespacePicker value={namespace} onChange={(ns) => { setNamespace(ns); setPage(1) }} />
         <button
           onClick={download}
           disabled={isExporting}
-          className="px-3 py-1.5 text-sm border rounded bg-white hover:bg-gray-50 disabled:opacity-40"
+          className="px-3 py-1.5 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 dark:text-gray-200 disabled:opacity-40"
         >
           {isExporting ? 'Exporting…' : 'Download PDF'}
         </button>
@@ -67,9 +67,9 @@ export function SbomReports() {
 
       {isError && <ErrorBanner message="Failed to load SBOM reports" onRetry={refetch} />}
 
-      <div className="rounded-lg border bg-white overflow-hidden">
+      <div className="rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 text-xs uppercase">
             <tr>
               <th className="px-3 py-2 text-left">Name</th>
               <th className="px-3 py-2 text-left">Namespace</th>
@@ -86,17 +86,17 @@ export function SbomReports() {
           ) : (
             <tbody>
               {(data?.items ?? []).map((item) => (
-                <tr key={item.name} className="border-t hover:bg-blue-50 cursor-pointer"
+                <tr key={item.name} className="border-t dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
                   onClick={() => setSelected(item)}>
-                  <td className="px-3 py-2 font-medium">{item.name}</td>
-                  <td className="px-3 py-2 text-gray-500">{item.namespace}</td>
-                  <td className="px-3 py-2 text-gray-500 font-mono text-xs truncate max-w-xs"
+                  <td className="px-3 py-2 font-medium dark:text-gray-100">{item.name}</td>
+                  <td className="px-3 py-2 text-gray-500 dark:text-gray-300">{item.namespace}</td>
+                  <td className="px-3 py-2 text-gray-500 dark:text-gray-400 font-mono text-xs truncate max-w-xs"
                     title={item.artifact.repository}>
                     {item.artifact.repository}
                   </td>
-                  <td className="px-3 py-2 text-center text-gray-700">{item.summary.componentsCount}</td>
-                  <td className="px-3 py-2 text-center text-gray-700">{item.summary.dependenciesCount}</td>
-                  <td className="px-3 py-2 text-gray-400 text-xs">{item.scannedAt.slice(0, 10)}</td>
+                  <td className="px-3 py-2 text-center text-gray-700 dark:text-gray-300">{item.summary.componentsCount}</td>
+                  <td className="px-3 py-2 text-center text-gray-700 dark:text-gray-300">{item.summary.dependenciesCount}</td>
+                  <td className="px-3 py-2 text-gray-400 dark:text-gray-500 text-xs">{item.scannedAt.slice(0, 10)}</td>
                 </tr>
               ))}
             </tbody>
@@ -107,10 +107,10 @@ export function SbomReports() {
       {totalPages > 1 && (
         <div className="flex justify-center gap-2">
           <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-            className="px-3 py-1 text-sm border rounded disabled:opacity-40">← Prev</button>
-          <span className="px-3 py-1 text-sm text-gray-500">Page {page} of {totalPages}</span>
+            className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">← Prev</button>
+          <span className="px-3 py-1 text-sm text-gray-500 dark:text-gray-400">Page {page} of {totalPages}</span>
           <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}
-            className="px-3 py-1 text-sm border rounded disabled:opacity-40">Next →</button>
+            className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">Next →</button>
         </div>
       )}
 
@@ -121,31 +121,31 @@ export function SbomReports() {
       >
         {selected && (
           <div className="space-y-3">
-            <div className="text-xs text-gray-500 font-mono break-all">
+            <div className="text-xs text-gray-500 dark:text-gray-400 font-mono break-all">
               {selected.artifact.repository}
               {selected.artifact.digest && (
-                <span className="ml-1 text-gray-400">@{selected.artifact.digest.slice(0, 16)}…</span>
+                <span className="ml-1 text-gray-400 dark:text-gray-500">@{selected.artifact.digest.slice(0, 16)}…</span>
               )}
             </div>
-            <div className="flex gap-4 text-sm text-gray-600">
+            <div className="flex gap-4 text-sm text-gray-600 dark:text-gray-300">
               <span>{selected.summary.componentsCount} components</span>
               <span>{selected.summary.dependenciesCount} dependencies</span>
             </div>
             {(!selected.bom.components || selected.bom.components.length === 0) ? (
               <p className="text-sm text-gray-400">No component data available.</p>
             ) : (
-              <div className="divide-y">
+              <div className="divide-y dark:divide-gray-700">
                 {selected.bom.components.map((c, i) => (
                   <div key={c.purl ?? i} className="py-2 text-sm">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-gray-800">{c.name}</span>
-                      {c.version && <span className="text-gray-400 text-xs">{c.version}</span>}
+                      <span className="font-medium text-gray-800 dark:text-gray-100">{c.name}</span>
+                      {c.version && <span className="text-gray-400 dark:text-gray-500 text-xs">{c.version}</span>}
                       {c.type && (
-                        <span className="text-xs bg-gray-100 text-gray-500 px-1 rounded">{c.type}</span>
+                        <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-1 rounded">{c.type}</span>
                       )}
                     </div>
                     {c.purl && (
-                      <div className="text-xs text-gray-400 font-mono mt-0.5 truncate" title={c.purl}>
+                      <div className="text-xs text-gray-400 dark:text-gray-500 font-mono mt-0.5 truncate" title={c.purl}>
                         {c.purl}
                       </div>
                     )}

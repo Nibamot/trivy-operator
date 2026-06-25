@@ -67,7 +67,7 @@ export function ExposedSecrets() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-gray-800">Exposed Secret Reports</h1>
+      <h1 className="text-xl font-semibold text-gray-800 dark:text-gray-100">Exposed Secret Reports</h1>
 
       <div className="flex flex-wrap gap-3 items-center">
         <NamespacePicker value={namespace} onChange={(ns) => { setNamespace(ns); setPage(1) }} />
@@ -75,7 +75,7 @@ export function ExposedSecrets() {
         <button
           onClick={download}
           disabled={isExporting}
-          className="px-3 py-1.5 text-sm border rounded bg-white hover:bg-gray-50 disabled:opacity-40"
+          className="px-3 py-1.5 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 dark:text-gray-200 disabled:opacity-40"
         >
           {isExporting ? 'Exporting…' : 'Download PDF'}
         </button>
@@ -83,9 +83,9 @@ export function ExposedSecrets() {
 
       {isError && <ErrorBanner message="Failed to load exposed secret reports" onRetry={refetch} />}
 
-      <div className="rounded-lg border bg-white overflow-hidden">
+      <div className="rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 text-xs uppercase">
             <tr>
               <th className="px-3 py-2 text-left">Workload</th>
               <th className="px-3 py-2 text-left">Namespace</th>
@@ -103,15 +103,15 @@ export function ExposedSecrets() {
           ) : (
             <tbody>
               {(data?.items ?? []).map((item) => (
-                <tr key={item.name} className="border-t hover:bg-blue-50 cursor-pointer"
+                <tr key={item.name} className="border-t dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
                   onClick={() => setSelected(item)}>
                   <td className="px-3 py-2 font-medium">
-                    <span className="text-xs text-gray-400 mr-1">{item.workloadKind}</span>
+                    <span className="text-xs text-gray-400 dark:text-gray-500 mr-1">{item.workloadKind}</span>
                     {item.workload || item.name}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">{item.namespace}</td>
+                  <td className="px-3 py-2 text-gray-500 dark:text-gray-300">{item.namespace}</td>
                   <SeverityCells summary={item.summary} />
-                  <td className="px-3 py-2 text-gray-400 text-xs">{item.scannedAt.slice(0, 10)}</td>
+                  <td className="px-3 py-2 text-gray-400 dark:text-gray-500 text-xs">{item.scannedAt.slice(0, 10)}</td>
                 </tr>
               ))}
             </tbody>
@@ -122,10 +122,10 @@ export function ExposedSecrets() {
       {totalPages > 1 && (
         <div className="flex justify-center gap-2">
           <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-            className="px-3 py-1 text-sm border rounded disabled:opacity-40">← Prev</button>
-          <span className="px-3 py-1 text-sm text-gray-500">Page {page} of {totalPages}</span>
+            className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">← Prev</button>
+          <span className="px-3 py-1 text-sm text-gray-500 dark:text-gray-400">Page {page} of {totalPages}</span>
           <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}
-            className="px-3 py-1 text-sm border rounded disabled:opacity-40">Next →</button>
+            className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">Next →</button>
         </div>
       )}
 
@@ -140,15 +140,15 @@ export function ExposedSecrets() {
               <p className="text-sm text-gray-400">No secrets in current filter.</p>
             )}
             {selected.secrets.map((s, i) => (
-              <div key={i} className="border rounded p-3 text-sm space-y-1">
+              <div key={i} className="border dark:border-gray-700 rounded p-3 text-sm space-y-1">
                 <div className="flex items-center gap-2">
                   <SeverityBadge severity={s.severity} />
                   <span className="font-mono font-medium">{s.ruleID}</span>
-                  <span className="text-xs text-gray-400">{s.category}</span>
+                  <span className="text-xs text-gray-400 dark:text-gray-500">{s.category}</span>
                 </div>
-                <div className="text-gray-500 text-xs">Target: <span className="font-mono">{s.target}</span></div>
+                <div className="text-gray-500 dark:text-gray-400 text-xs">Target: <span className="font-mono">{s.target}</span></div>
                 {s.match && (
-                  <div className="font-mono text-xs bg-gray-50 rounded px-2 py-1 text-gray-600 truncate">
+                  <div className="font-mono text-xs bg-gray-50 dark:bg-gray-700 rounded px-2 py-1 text-gray-600 dark:text-gray-300 truncate">
                     {s.match}
                   </div>
                 )}

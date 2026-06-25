@@ -18,13 +18,13 @@ export function Compliance() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-gray-800">Compliance Reports</h1>
+      <h1 className="text-xl font-semibold text-gray-800 dark:text-gray-100">Compliance Reports</h1>
 
       {isError && <ErrorBanner message="Failed to load compliance reports" onRetry={refetch} />}
 
-      <div className="rounded-lg border bg-white overflow-hidden">
+      <div className="rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 text-xs uppercase">
             <tr>
               <th className="px-3 py-2 text-left">Report</th>
               <th className="px-3 py-2 text-left">Framework</th>
@@ -41,14 +41,14 @@ export function Compliance() {
           ) : (
             <tbody>
               {(data?.items ?? []).map((item) => (
-                <tr key={item.name} className="border-t hover:bg-blue-50 cursor-pointer"
+                <tr key={item.name} className="border-t dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
                   onClick={() => setSelectedName(item.name)}>
-                  <td className="px-3 py-2 font-medium">{item.name}</td>
-                  <td className="px-3 py-2 text-gray-500">{item.framework}</td>
+                  <td className="px-3 py-2 font-medium dark:text-gray-100">{item.name}</td>
+                  <td className="px-3 py-2 text-gray-500 dark:text-gray-300">{item.framework}</td>
                   <td className="px-3 py-2 text-center text-green-600">{item.summary.pass}</td>
                   <td className="px-3 py-2 text-center text-red-600">{item.summary.fail}</td>
-                  <td className="px-3 py-2 text-center text-gray-500">{item.summary.total}</td>
-                  <td className="px-3 py-2 text-gray-400 text-xs">{item.lastRun.slice(0, 10)}</td>
+                  <td className="px-3 py-2 text-center text-gray-500 dark:text-gray-300">{item.summary.total}</td>
+                  <td className="px-3 py-2 text-gray-400 dark:text-gray-500 text-xs">{item.lastRun.slice(0, 10)}</td>
                 </tr>
               ))}
             </tbody>
@@ -59,10 +59,10 @@ export function Compliance() {
       {totalPages > 1 && (
         <div className="flex justify-center gap-2">
           <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-            className="px-3 py-1 text-sm border rounded disabled:opacity-40">← Prev</button>
-          <span className="px-3 py-1 text-sm text-gray-500">Page {page} of {totalPages}</span>
+            className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">← Prev</button>
+          <span className="px-3 py-1 text-sm text-gray-500 dark:text-gray-400">Page {page} of {totalPages}</span>
           <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}
-            className="px-3 py-1 text-sm border rounded disabled:opacity-40">Next →</button>
+            className="px-3 py-1 text-sm border dark:border-gray-600 dark:text-gray-300 rounded disabled:opacity-40">Next →</button>
         </div>
       )}
 
@@ -79,8 +79,8 @@ export function Compliance() {
             </div>
             {detail.controls.map((c) => (
               <div key={c.id}
-                className={`flex items-start gap-3 py-2 border-b last:border-0 text-sm ${
-                  c.status === 'FAIL' ? 'text-gray-800' : 'text-gray-400'
+                className={`flex items-start gap-3 py-2 border-b dark:border-gray-700 last:border-0 text-sm ${
+                  c.status === 'FAIL' ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'
                 }`}
               >
                 <span className={`mt-0.5 text-xs font-bold w-10 shrink-0 ${
@@ -90,7 +90,7 @@ export function Compliance() {
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-gray-400">{c.id}</span>
+                    <span className="font-mono text-xs text-gray-400 dark:text-gray-500">{c.id}</span>
                     <SeverityBadge severity={c.severity} />
                   </div>
                   <div className="font-medium truncate">{c.name}</div>
